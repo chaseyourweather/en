@@ -1,0 +1,1793 @@
+
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChaseYourWeather</title>
+
+    <style>
+
+        /* =========================================
+        CHASEYOURWEATHER — MODERN WEATHER UI
+        ========================================= */
+
+        :root {
+            --primary: #2878d0;
+            --primary-dark: #1d60ad;
+            --primary-light: #eaf3ff;
+
+            --background: #f3f7fc;
+            --surface: #ffffff;
+
+            --text: #1c2b3a;
+            --text-muted: #718096;
+
+            --border: #e1e9f2;
+
+            --danger: #e05252;
+
+            --shadow:
+                0 4px 20px rgba(35, 65, 100, 0.06);
+
+            --shadow-hover:
+                0 6px 24px rgba(35, 65, 100, 0.11);
+
+            --radius: 12px;
+        }
+
+        /* =========================================
+        GLOBAL
+        ========================================= */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family:
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                Roboto,
+                Arial,
+                sans-serif;
+
+            background: var(--background);
+            color: var(--text);
+
+            margin: 0;
+            padding: 45px 7%;
+
+            line-height: 1.6;
+
+            min-height: 100vh;
+        }
+
+        /* =========================================
+        HEADINGS
+        ========================================= */
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 750;
+            letter-spacing: -1.2px;
+
+            color: var(--text);
+
+            margin: 0 0 35px 0;
+        }
+
+        h1::after {
+            content: "";
+            display: block;
+
+            width: 55px;
+            height: 4px;
+
+            margin-top: 12px;
+
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        h2 {
+            font-size: 1.45rem;
+            font-weight: 650;
+
+            color: var(--text);
+
+            margin-top: 35px;
+            margin-bottom: 18px;
+
+            letter-spacing: -0.3px;
+        }
+
+        #probability-title {
+            display: none;
+            margin-top: 40px;
+        }
+
+        /* =========================================
+        MAIN CONTENT
+        ========================================= */
+
+        body > div {
+            background: var(--surface);
+
+            padding: 30px 35px;
+
+            border-radius: 18px;
+
+            box-shadow: var(--shadow);
+
+            border: 1px solid rgba(225, 233, 242, 0.8);
+        }
+
+        /* =========================================
+        TABLE
+        ========================================= */
+
+        table {
+            width: 100%;
+
+            border-collapse: separate;
+            border-spacing: 0;
+
+            margin: 15px 0 20px 0;
+        }
+
+        table th:first-child,
+        table td:first-child {
+            padding-left: 0;
+        }
+
+        td,
+        th {
+            padding: 10px 8px;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        tr {
+            transition: background 0.2s ease;
+        }
+
+        tr:not(:last-child) td {
+            border-bottom: 1px solid var(--border);
+        }
+
+        td:first-child {
+            width: 45%;
+        }
+
+        td:nth-child(2) {
+            width: 10%;
+            text-align: center;
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+        td:nth-child(3) {
+            width: 20%;
+        }
+
+        td:nth-child(4) {
+            width: 25%;
+        }
+
+        .compare {
+            width: 75px;
+            display: block;
+            margin: 3px auto;
+            text-align: center;
+        }
+
+        /* =========================================
+        INPUTS AND SELECTS
+        ========================================= */
+
+        input,
+        select {
+            font-family: inherit;
+            font-size: 0.95rem;
+
+            color: var(--text);
+            background: #ffffff;
+
+            border: 1px solid #d8e2ee;
+            border-radius: 8px;
+
+            padding: 10px 12px;
+            margin: 3px;
+
+            outline: none;
+
+            transition:
+                border-color 0.2s ease,
+                box-shadow 0.2s ease,
+                background 0.2s ease;
+
+            max-width: 100%;
+        }
+
+        input:hover,
+        select:hover {
+            border-color: #a9c5e5;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary);
+
+            box-shadow:
+                0 0 0 3px rgba(40, 120, 208, 0.12);
+        }
+
+        input[type="number"] {
+            width: 110px;
+        }
+
+        input[type="text"] {
+            width: 260px;
+            max-width: 100%;
+        }
+
+        .condition-var {
+            width: 100%;
+        }
+
+        .compare {
+            width: 75px;
+            text-align: center;
+        }
+
+        .condition-value {
+            width: 100px;
+        }
+
+        /* =========================================
+        LABELS
+        ========================================= */
+
+        label {
+            display: inline-block;
+
+            font-size: 0.95rem;
+            font-weight: 600;
+
+            color: #435469;
+
+            margin: 8px 0;
+        }
+
+        /* =========================================
+        BUTTONS
+        ========================================= */
+
+        button {
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+
+            padding: 10px 18px;
+            margin: 4px;
+
+            border: none;
+            border-radius: 8px;
+
+            background: var(--primary);
+            color: white;
+
+            cursor: pointer;
+
+            transition:
+                background 0.2s ease,
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+
+            box-shadow:
+                0 2px 6px rgba(40, 120, 208, 0.16);
+        }
+
+        button:hover {
+            background: var(--primary-dark);
+
+            transform: translateY(-1px);
+
+            box-shadow:
+                0 4px 12px rgba(40, 120, 208, 0.22);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        #add-condition {
+            background: var(--primary-light);
+            color: var(--primary);
+
+            box-shadow: none;
+
+            border: 1px solid #d5e7fb;
+        }
+
+        #add-condition:hover {
+            background: #dcecff;
+        }
+
+        #fetch-data {
+            padding: 12px 26px;
+
+            font-size: 1rem;
+            font-weight: 650;
+
+            margin-top: 8px;
+        }
+
+        /* Delete buttons */
+
+        td button {
+            background: #fff0f0;
+            color: var(--danger);
+
+            border: 1px solid #f5dada;
+
+            box-shadow: none;
+
+            white-space: nowrap;
+        }
+
+        td button:hover {
+            background: #ffe0e0;
+            color: #c63838;
+
+            box-shadow: none;
+        }
+
+        /* =========================================
+        LOCATION AUTOCOMPLETE
+        ========================================= */
+
+        .autocomplete-container {
+            position: relative;
+            display: inline-block;
+
+            vertical-align: middle;
+        }
+
+        .suggestions {
+            position: absolute;
+
+            top: calc(100% + 2px);
+            left: 3px;
+            right: 3px;
+
+            background: white;
+
+            border: 1px solid var(--border);
+            border-radius: 9px;
+
+            box-shadow:
+                0 8px 25px rgba(35, 65, 100, 0.13);
+
+            z-index: 1000;
+
+            display: none;
+
+            max-height: 250px;
+            overflow-y: auto;
+
+            padding: 5px;
+        }
+
+        .suggestion {
+            padding: 10px 12px;
+
+            cursor: pointer;
+
+            border-bottom: 1px solid #f0f3f7;
+            border-radius: 6px;
+
+            transition: background 0.15s ease;
+        }
+
+        .suggestion:last-child {
+            border-bottom: none;
+        }
+
+        .suggestion:hover {
+            background-color: var(--primary-light);
+        }
+
+        .suggestion-name {
+            font-weight: 650;
+            font-size: 0.95rem;
+
+            color: var(--text);
+        }
+
+        .suggestion-details {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+
+            margin-top: 2px;
+        }
+
+        /* =========================================
+        PROBABILITY CHART
+        ========================================= */
+
+        #probability-chart {
+            display: block;
+
+            width: 100% !important;
+            max-height: 430px;
+
+            margin-top: 15px;
+
+            padding: 18px;
+
+            background: #ffffff;
+
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .attribution {
+            margin: 32px auto 16px;
+            padding: 16px 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #64748b;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .attribution a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .attribution a:hover {
+            text-decoration: underline;
+        }
+
+        /* =========================================
+        SCROLLBAR
+        ========================================= */
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c4d1df;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9aafc5;
+        }
+
+        /* =========================================
+        RESPONSIVE DESIGN
+        ========================================= */
+
+        @media (max-width: 800px) {
+
+            body {
+                padding: 25px 4%;
+            }
+
+            body > div {
+                padding: 22px 18px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.3rem;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+
+            td {
+                padding: 8px 5px;
+            }
+
+            #probability-chart {
+                max-height: 350px;
+            }
+        }
+
+        @media (max-width: 480px) {
+
+            body {
+                padding: 15px 3%;
+            }
+
+            body > div {
+                padding: 18px 12px;
+                border-radius: 12px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+                margin-bottom: 25px;
+            }
+
+            input[type="text"] {
+                width: 100%;
+            }
+
+            .autocomplete-container {
+                display: block;
+                width: 100%;
+            }
+
+            .autocomplete-container input {
+                width: 100%;
+            }
+
+            #fetch-data {
+                width: 100%;
+            }
+
+            #probability-chart {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>ChaseYourWeather</h1>
+
+    <div>
+    <h2>Conditions</h2>
+
+    <table id="condition-table"></table>
+
+    <button id="add-condition" onclick="add_condition()">
+        Add condition
+    </button>
+
+    <br><br>
+
+    <label for="location">Location:</label>
+
+    <div class="autocomplete-container">
+        <input
+            type="text"
+            id="location"
+            name="location"
+            autocomplete="off"
+        >
+
+        <div id="location-suggestions" class="suggestions"></div>
+    </div>
+
+    <br><br>
+
+    <label for="forecast-days">
+        Forecast days (between 1 und 180):
+    </label>
+
+    <input
+        type="number"
+        id="forecast-days"
+        name="forecast-days"
+        min="1"
+        max="180"
+        value="14"
+    >
+
+    <br><br>
+
+    <button id="fetch-data" onclick="fetch_data()">
+        Fetch Data
+    </button>
+
+    <h2 id="probability-title" style="display: none;">Probability</h2>
+    <canvas id="probability-chart"></canvas>
+
+    <footer class="attribution">
+        Weather data by
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">
+            Open-Meteo
+        </a>
+        · Licensed under
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">
+            CC BY 4.0
+        </a>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+
+        // --------------------------------------------------
+        // WEATHER VARIABLES
+        // --------------------------------------------------
+
+        const variables = [
+            'apparent_temperature_max',
+            'apparent_temperature_mean',
+            'apparent_temperature_min',
+            'cloud_cover_max',
+            'cloud_cover_mean',
+            'cloud_cover_min',
+            'dew_point_2m_max',
+            'dew_point_2m_mean',
+            'dew_point_2m_min',
+            'precipitation_sum',
+            'pressure_msl_max',
+            'pressure_msl_mean',
+            'pressure_msl_min',
+            'rain_sum',
+            'relative_humidity_2m_max',
+            'relative_humidity_2m_mean',
+            'relative_humidity_2m_min',
+            'shortwave_radiation_sum',
+            'snowfall_sum',
+            'surface_pressure_max',
+            'surface_pressure_mean',
+            'surface_pressure_min',
+            'temperature_2m_max',
+            'temperature_2m_mean',
+            'temperature_2m_min',
+            'wind_direction_100m_dominant',
+            'wind_direction_10m_dominant',
+            'wind_gusts_10m_max',
+            'wind_gusts_10m_mean',
+            'wind_gusts_10m_min',
+            'wind_speed_100m_max',
+            'wind_speed_100m_mean',
+            'wind_speed_100m_min',
+            'wind_speed_10m_max',
+            'wind_speed_10m_mean',
+            'wind_speed_10m_min'
+        ];
+
+        const descriptions = [
+            'Maximum Apparent Temperature in °C',
+            'Mean Apparent Temperature in °C',
+            'Minimum Apparent Temperature in °C',
+            'Maximum Cloud Cover in %',
+            'Mean Cloud Cover in %',
+            'Minimum Cloud Cover in %',
+            'Maximum Dewpoint (2 m) in °C',
+            'Mean Dewpoint (2 m) in °C',
+            'Minimum Dewpoint (2 m) in °C',
+            'Precipitation Sum in mm',
+            'Maximum Sea Level Pressure in hPa',
+            'Mean Sea Level Pressure in hPa',
+            'Minimum Sea Level Pressure in hPa',
+            'Rain Sum in mm',
+            'Maximum Relative Humidity (2 m) in %',
+            'Mean Relative Humidity (2 m) in %',
+            'Minimum Relative Humidity (2 m) in %',
+            'Shortwave Radiation Sum in MJ·m⁻²',
+            'Snowfall sum in cm',
+            'Maximum Surface Level Pressure in hPa',
+            'Mean Surface Level Pressure in hPa',
+            'Minimum Surface Level Pressure in hPa',
+            'Maximum Temperature (2 m) in °C',
+            'Mean Temperature (2 m) in °C',
+            'Minimum Temperature (2 m) in °C',
+            'Dominant Wind Direction (100m) in °',
+            'Dominant Wind Direction (10 m) in °',
+            'Maximum Wind Gusts (10 m) in km·h⁻¹',
+            'Mean Wind Gusts (10 m) in km·h⁻¹',
+            'Minimum Wind Gusts (10 m) in km·h⁻¹',
+            'Maximum Wind Speed (100 m) in km·h⁻¹',
+            'Mean Wind Speed (100 m) in km·h⁻¹',
+            'Minimum Wind Speed (100 m) in km·h⁻¹',
+            'Maximum Wind Speed (10 m) in km·h⁻¹',
+            'Mean Wind Speed (10 m) in km·h⁻¹',
+            'Minimum Wind Speed (10 m) in km·h⁻¹',
+        ];
+
+        function* zip(...arrays) {
+            const minLength = Math.min(...arrays.map(arr => arr.length));
+            for (let i = 0; i < minLength; i++) {
+                yield arrays.map(arr => arr[i]);
+            }
+        }
+
+        // --------------------------------------------------
+        // LOCATION AUTOCOMPLETE
+        // --------------------------------------------------
+
+        const locationInput = document.getElementById("location");
+
+        const suggestionsContainer = document.getElementById(
+            "location-suggestions"
+        );
+
+        // Stores the exact location selected by the user.
+        let selectedLocation = null;
+
+        // Prevents outdated requests from overwriting newer results.
+        let autocompleteRequestNumber = 0;
+
+        // Debounce timer.
+        let autocompleteTimer = null;
+
+
+        // Fetch autocomplete suggestions whenever the user types.
+        locationInput.addEventListener("input", function() {
+
+            // Typing again invalidates a previously selected location.
+            selectedLocation = null;
+
+            clearTimeout(autocompleteTimer);
+
+            const searchText = locationInput.value.trim();
+
+            // Hide suggestions if the input is too short.
+            if (searchText.length < 2) {
+
+                suggestionsContainer.innerHTML = "";
+                suggestionsContainer.style.display = "none";
+
+                return;
+            }
+
+            autocompleteTimer = setTimeout(async function() {
+
+                const requestNumber = ++autocompleteRequestNumber;
+
+                try {
+
+                    const params = new URLSearchParams({
+                        name: searchText,
+                        count: "5",
+                        language: "en",
+                        format: "json"
+                    });
+
+                    const url =
+                        `https://geocoding-api.open-meteo.com/v1/search?${params}`;
+
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error("Geocoding request failed.");
+                    }
+
+                    const data = await response.json();
+
+                    // Ignore results from outdated requests.
+                    if (requestNumber !== autocompleteRequestNumber) {
+                        return;
+                    }
+
+                    suggestionsContainer.innerHTML = "";
+
+                    if (!data.results || data.results.length === 0) {
+
+                        suggestionsContainer.style.display = "none";
+
+                        return;
+                    }
+
+                    data.results.forEach(function(location) {
+
+                        const suggestion = document.createElement("div");
+
+                        suggestion.className = "suggestion";
+
+                        const name = document.createElement("div");
+
+                        name.className = "suggestion-name";
+                        name.textContent = location.name;
+
+                        const details = document.createElement("div");
+
+                        details.className = "suggestion-details";
+
+                        details.textContent = [
+                            location.admin1,
+                            location.country
+                        ].filter(Boolean).join(", ");
+
+                        suggestion.appendChild(name);
+                        suggestion.appendChild(details);
+
+                        // Select the exact clicked location.
+                        suggestion.addEventListener("mousedown", function(event) {
+
+                            event.preventDefault();
+
+                            selectedLocation = location;
+
+                            locationInput.value = location.name;
+
+                            suggestionsContainer.innerHTML = "";
+                            suggestionsContainer.style.display = "none";
+
+                        });
+
+                        suggestionsContainer.appendChild(suggestion);
+
+                    });
+
+                    suggestionsContainer.style.display = "block";
+
+                } catch (error) {
+
+                    console.error("Autocomplete error:", error);
+
+                    suggestionsContainer.style.display = "none";
+
+                }
+
+            }, 250);
+
+        });
+
+
+        // Hide suggestions when clicking outside the input.
+        document.addEventListener("click", function(event) {
+
+            if (!event.target.closest(".autocomplete-container")) {
+
+                suggestionsContainer.style.display = "none";
+
+            }
+
+        });
+
+        // --------------------------------------------------
+        // ADD CONDITION
+        // --------------------------------------------------
+
+        function add_condition() {
+
+            const table = document.getElementById("condition-table");
+
+            const newRow = table.insertRow();
+
+            const cell1 = newRow.insertCell(0);
+            const cell2 = newRow.insertCell(1);
+            const cell3 = newRow.insertCell(2);
+            const cell4 = newRow.insertCell(3);
+
+            const select = document.createElement("select");
+
+            select.className = "condition-var";
+
+            for (const [variable, description] of zip(variables, descriptions)) {
+
+                const option = document.createElement("option");
+
+                option.value = variable;
+                option.innerHTML = description;
+
+                select.appendChild(option);
+            }
+
+            cell1.appendChild(select);
+
+            cell2.innerHTML = `
+                <select class="compare">
+                    <option value="smaller">&lt;</option>
+                    <option value="smaller_eq">&le;</option>
+                    <option value="greater">&gt;</option>
+                    <option value="greater_eq">&ge;</option>
+                    <option value="equal">=</option>
+                </select>
+            `;
+
+            cell3.innerHTML = `
+                <input type="number" class="condition-value">
+            `;
+
+            const deleteButton = document.createElement("button");
+
+            deleteButton.textContent = "Delete condition";
+
+            deleteButton.onclick = function() {
+                newRow.remove();
+            };
+
+            cell4.appendChild(deleteButton);
+        }
+
+
+        // --------------------------------------------------
+        // GET MEMBER DATA
+        // --------------------------------------------------
+
+        function getMemberData(data, variable, model, member) {
+
+            if (!data?.daily) {
+                return null;
+            }
+
+            /*
+                Member index 0 = control forecast
+
+                Member index 1 = member01
+                Member index 2 = member02
+                ...
+                Member index 50 = member50
+
+                Ensemble API keys:
+                variable_model
+                variable_member01_model
+                variable_member02_model
+                ...
+
+                Seasonal API keys:
+                variable
+                variable_member01
+                variable_member02
+                ...
+            */
+
+            const memberSuffix = member === 0
+                ? ""
+                : `_member${String(member).padStart(2, "0")}`;
+
+            const key = model
+                ? `${variable}${memberSuffix}_${model}`
+                : `${variable}${memberSuffix}`;
+
+            return data.daily[key] ?? null;
+        }
+
+
+        // --------------------------------------------------
+        // GET VALUE FOR A SPECIFIC DATE
+        // --------------------------------------------------
+
+        function getValueForDate(data, values, date) {
+
+            if (!data?.daily?.time || !values || !date) {
+                return null;
+            }
+
+            const index = data.daily.time.indexOf(date);
+
+            if (index === -1) {
+                return null;
+            }
+
+            const value = values[index];
+
+            if (
+                value === null ||
+                value === undefined ||
+                !Number.isFinite(value)
+            ) {
+                return null;
+            }
+
+            return value;
+        }
+
+
+        // --------------------------------------------------
+        // COMBINE MODELS IN PRIORITY ORDER
+        // --------------------------------------------------
+
+        function combineModels(
+            sources,
+            variable,
+            member,
+            dates
+        ) {
+
+            return dates.map(date => {
+
+                for (const source of sources) {
+
+                    const values = getMemberData(
+                        source.data,
+                        variable,
+                        source.model,
+                        member
+                    );
+
+                    const value = getValueForDate(
+                        source.data,
+                        values,
+                        date
+                    );
+
+                    /*
+                        Use the first available value.
+
+                        If a model has null for a particular date,
+                        continue to the next model.
+                    */
+
+                    if (value !== null) {
+                        return value;
+                    }
+                }
+
+                return null;
+            });
+        }
+
+
+        // --------------------------------------------------
+        // CREATE COMPLETE SEAMLESS ENSEMBLE
+        // --------------------------------------------------
+
+        function createSeamlessEnsemble(
+            sources,
+            variable,
+            memberCount,
+            dates
+        ) {
+
+            return Array.from(
+                { length: memberCount },
+                (_, member) => {
+
+                    return combineModels(
+                        sources,
+                        variable,
+                        member,
+                        dates
+                    );
+
+                }
+            );
+        }
+
+
+        // --------------------------------------------------
+        // CREATE DATE ARRAY
+        // --------------------------------------------------
+
+        function createDates(startDate, forecastDays) {
+
+            const start = new Date(`${startDate}T00:00:00Z`);
+
+            return Array.from(
+                { length: forecastDays },
+                (_, index) => {
+
+                    const date = new Date(start);
+
+                    date.setUTCDate(
+                        date.getUTCDate() + index
+                    );
+
+                    return date.toISOString().slice(0, 10);
+                }
+            );
+        }
+
+
+        // --------------------------------------------------
+        // FETCH DATA
+        // --------------------------------------------------
+
+        async function fetch_data() {
+            const conditions = [];
+
+            const rows = document.querySelectorAll(
+                "#condition-table tr"
+            );
+
+            rows.forEach(row => {
+
+                const variable = row.querySelector(
+                    ".condition-var"
+                ).value;
+
+                const comparison = row.querySelector(
+                    ".compare"
+                ).value;
+
+                const rawValue = row.querySelector(
+                    ".condition-value"
+                ).value;
+
+                conditions.push({
+                    variable: variable,
+                    comparison: comparison,
+                    value: Number(rawValue)
+                });
+
+            });
+
+
+            // ----------------------------------------------
+            // VALIDATE CONDITIONS
+            // ----------------------------------------------
+
+            if (conditions.length === 0) {
+
+                alert("Please add at least one condition.");
+
+                return;
+            }
+
+            if (conditions.some(c => !Number.isFinite(c.value))) {
+
+                alert("Please enter a valid value for every condition.");
+
+                return;
+            }
+
+            const selectedVariables = [
+                ...new Set(
+                    conditions.map(condition => condition.variable)
+                )
+            ];
+
+
+            // ----------------------------------------------
+            // LOCATION AND FORECAST LENGTH
+            // ----------------------------------------------
+
+            const location = document.getElementById(
+                "location"
+            ).value.trim();
+
+            const forecastDays = Number(
+                document.getElementById("forecast-days").value
+            );
+
+
+            if (!location) {
+
+                alert("Please enter a location.");
+
+                return;
+            }
+
+
+            if (
+                !Number.isInteger(forecastDays) ||
+                forecastDays < 1 ||
+                forecastDays > 180
+            ) {
+
+                alert(
+                    "The forecast days have to be between 1 and 180."
+                );
+
+                return;
+            }
+
+
+            try {
+                // ----------------------------------------------
+                // GEOCODING
+                // ----------------------------------------------
+
+                let locationResult;
+
+
+                // If the user clicked an autocomplete suggestion,
+                // use that exact result directly.
+
+                if (selectedLocation) {
+
+                    locationResult = selectedLocation;
+
+                } else {
+
+                    // Otherwise, preserve the original behaviour:
+                    // Geocode the entered text and use the first result.
+
+                    const locationParams = new URLSearchParams({
+                        name: location,
+                        count: "1",
+                        language: "en",
+                        format: "json"
+                    });
+
+                    const locationURL =
+                        `https://geocoding-api.open-meteo.com/v1/search?${locationParams}`;
+
+                    const locationResponse = await fetch(locationURL);
+
+                    if (!locationResponse.ok) {
+
+                        throw new Error(
+                            "Error while geocoding."
+                        );
+                    }
+
+                    const locationData = await locationResponse.json();
+
+                    if (
+                        !locationData.results ||
+                        locationData.results.length === 0
+                    ) {
+
+                        alert("Location not found.");
+
+                        return;
+                    }
+
+                    locationResult = locationData.results[0];
+
+                }
+
+
+                // Use the selected or geocoded coordinates.
+
+                const latitude = locationResult.latitude;
+                const longitude = locationResult.longitude;
+
+
+                console.log("Location:", locationResult.name);
+
+                console.log("Latitude:", latitude);
+
+                console.log("Longitude:", longitude);
+
+
+                // ------------------------------------------
+                // COMMON API PARAMETERS
+                // ------------------------------------------
+
+                const commonParams = {
+
+                    latitude: latitude.toString(),
+
+                    longitude: longitude.toString(),
+
+                    daily: selectedVariables.join(","),
+
+                    timezone: "auto"
+                };
+
+
+                // ------------------------------------------
+                // ENSEMBLE API
+                // ------------------------------------------
+
+                const ensembleParams = new URLSearchParams({
+
+                    ...commonParams,
+
+                    models:
+                        "ncep_gefs_seamless," +
+                        "dwd_icon_seamless_eps," +
+                        "ecmwf_ifs025_ensemble," +
+                        "ecmwf_ifs_europe_ensemble",
+
+                    forecast_days: Math.min(forecastDays, 36).toString()
+
+                });
+
+
+                const ensembleURL =
+                    `https://ensemble-api.open-meteo.com/v1/ensemble?${ensembleParams}`;
+
+
+                // ------------------------------------------
+                // SEASONAL API
+                // ------------------------------------------
+
+                const seasonalParams = new URLSearchParams({
+
+                    ...commonParams,
+
+                    models: "ecmwf_seasonal_seamless",
+
+                    forecast_days: forecastDays.toString()
+
+                });
+
+
+                const seasonalURL =
+                    `https://seasonal-api.open-meteo.com/v1/seasonal?${seasonalParams}`;
+
+
+                console.log("Ensemble URL:", ensembleURL);
+                console.log("Seasonal URL:", seasonalURL);
+
+
+                // ------------------------------------------
+                // FETCH BOTH APIs
+                // ------------------------------------------
+
+                const [
+                    ensembleResponse,
+                    seasonalResponse
+                ] = await Promise.all([
+
+                    fetch(ensembleURL),
+
+                    fetch(seasonalURL)
+
+                ]);
+
+
+                if (!ensembleResponse.ok) {
+
+                    throw new Error(
+                        "Error while fetching ensemble data."
+                    );
+                }
+
+
+                if (!seasonalResponse.ok) {
+
+                    throw new Error(
+                        "Error while fetching seasonal data."
+                    );
+                }
+
+
+                const ensemble_data =
+                    await ensembleResponse.json();
+
+                const seas_data =
+                    await seasonalResponse.json();
+
+
+                if (!ensemble_data.daily?.time?.length) {
+
+                    throw new Error(
+                        "No daily ensemble data received."
+                    );
+                }
+
+
+                if (!seas_data.daily?.time?.length) {
+
+                    throw new Error(
+                        "No daily seasonal data received."
+                    );
+                }
+
+
+                // ------------------------------------------
+                // CREATE FORECAST DATES
+                // ------------------------------------------
+
+                const startDate =
+                    seas_data.daily.time[0] ??
+                    ensemble_data.daily.time[0];
+
+
+                const dates = createDates(
+                    startDate,
+                    forecastDays
+                );
+
+
+                // ------------------------------------------
+                // DEFINE MODEL PRIORITIES
+                // ------------------------------------------
+
+                const icon_sources = [
+
+                    {
+                        data: ensemble_data,
+                        model: "dwd_icon_seamless_eps"
+                    }
+
+                ];
+
+
+                const gfs_sources = [
+
+                    {
+                        data: ensemble_data,
+                        model: "ncep_gefs_seamless"
+                    }
+
+                ];
+
+
+                const ecmwf_sources = [
+
+                    {
+                        data: ensemble_data,
+                        model: "ecmwf_ifs_europe_ensemble"
+                    },
+
+                    {
+                        data: ensemble_data,
+                        model: "ecmwf_ifs025_ensemble"
+                    },
+
+                    {
+                        data: seas_data,
+                        model: null
+                    }
+
+                ];
+
+
+                // ------------------------------------------
+                // CREATE SEAMLESS ARRAYS FOR EACH VARIABLE
+                // ------------------------------------------
+
+                const seamless = {};
+
+
+                for (const variable of selectedVariables) {
+
+                    seamless[variable] = {
+
+                        // 40 rows:
+                        // Control + 39 ensemble members
+
+                        icon: createSeamlessEnsemble(
+                            icon_sources,
+                            variable,
+                            40,
+                            dates
+                        ),
+
+
+                        // 31 rows:
+                        // Control + 30 ensemble members
+
+                        gfs: createSeamlessEnsemble(
+                            gfs_sources,
+                            variable,
+                            31,
+                            dates
+                        ),
+
+
+                        // 51 rows:
+                        // Control + 50 ensemble members
+                        //
+                        // Europe -> IFS -> Seasonal
+
+                        ecmwf: createSeamlessEnsemble(
+                            ecmwf_sources,
+                            variable,
+                            51,
+                            dates
+                        )
+
+                    };
+
+                }
+
+
+                // ------------------------------------------
+                // INDIVIDUAL ARRAYS
+                // ------------------------------------------
+
+                // These are available when only one variable
+                // has been selected.
+
+                const variable = selectedVariables[0];
+
+                const icon_seamless =
+                    seamless[variable].icon;
+
+                const gfs_seamless =
+                    seamless[variable].gfs;
+
+                const ecmwf_seamless =
+                    seamless[variable].ecmwf;
+
+
+                // ------------------------------------------
+                // MAKE RESULTS AVAILABLE
+                // ------------------------------------------
+
+                window.weatherEnsembles = {
+
+                    location: locationResult.name,
+
+                    locationDetails: locationResult,
+
+                    latitude: latitude,
+
+                    longitude: longitude,
+
+                    forecastDays: forecastDays,
+
+                    dates: dates,
+
+                    variables: selectedVariables,
+
+                    icon_seamless: icon_seamless,
+
+                    gfs_seamless: gfs_seamless,
+
+                    ecmwf_seamless: ecmwf_seamless,
+
+                    seamless: seamless,
+
+                    ensemble_data: ensemble_data,
+
+                    seas_data: seas_data
+
+                };
+
+
+                // ------------------------------------------
+                // OUTPUT
+                // ------------------------------------------
+
+                console.log("Dates:", dates);
+
+                console.log(
+                    "ICON seamless:",
+                    icon_seamless
+                );
+
+                console.log(
+                    "GFS seamless:",
+                    gfs_seamless
+                );
+
+                console.log(
+                    "ECMWF seamless:",
+                    ecmwf_seamless
+                );
+
+                console.log(
+                    "All seamless variables:",
+                    seamless
+                );
+
+                const probabilities = calculateProbabilities(
+                    seamless,
+                    conditions,
+                    dates
+                );
+
+                drawProbabilityChart(dates, probabilities);
+
+                // Make the results available for inspection.
+                window.weatherProbabilities = probabilities;
+
+                console.log("Daily probabilities:", probabilities);
+
+
+            } catch (error) {
+
+                console.error(error);
+
+                alert("Fehler: " + error.message);
+
+            }
+
+        }
+
+
+        // Checks whether one value satisfies one condition.
+        function conditionIsMet(value, condition) {
+            if (value === null || value === undefined || !Number.isFinite(value)) {
+                return false;
+            }
+
+            switch (condition.comparison) {
+                case "smaller":
+                    return value < condition.value;
+
+                case "smaller_eq":
+                    return value <= condition.value;
+
+                case "greater":
+                    return value > condition.value;
+
+                case "greater_eq":
+                    return value >= condition.value;
+
+                case "equal":
+                    return value === condition.value;
+
+                default:
+                    return false;
+            }
+        }
+
+
+        // Calculates one model's probability for one day.
+        // A member is valid only if all selected variables have data.
+        function calculateModelProbability(
+            seamless,
+            model,
+            conditions,
+            dayIndex
+        ) {
+            let successfulMembers = 0;
+            let validMembers = 0;
+
+            const memberCount = seamless[conditions[0].variable][model].length;
+
+            for (let member = 0; member < memberCount; member++) {
+                let allConditionsMet = true;
+                let memberHasAllData = true;
+
+                for (const condition of conditions) {
+                    const value =
+                        seamless[condition.variable][model][member][dayIndex];
+
+                    if (
+                        value === null ||
+                        value === undefined ||
+                        !Number.isFinite(value)
+                    ) {
+                        memberHasAllData = false;
+                        break;
+                    }
+
+                    if (!conditionIsMet(value, condition)) {
+                        allConditionsMet = false;
+                    }
+                }
+
+                // Missing data must not count as a failed forecast.
+                if (!memberHasAllData) {
+                    continue;
+                }
+
+                validMembers++;
+
+                if (allConditionsMet) {
+                    successfulMembers++;
+                }
+            }
+
+            // null means this model has no usable data for this day.
+            if (validMembers === 0) {
+                return null;
+            }
+
+            return successfulMembers / validMembers;
+        }
+
+
+        // Calculates the probabilities for all forecast days.
+        function calculateProbabilities(seamless, conditions, dates) {
+            const models = ["icon", "gfs", "ecmwf"];
+
+            const result = {
+                icon: [],
+                gfs: [],
+                ecmwf: [],
+                combined: []
+            };
+
+            for (let day = 0; day < dates.length; day++) {
+                const availableProbabilities = [];
+
+                for (const model of models) {
+                    const probability = calculateModelProbability(
+                        seamless,
+                        model,
+                        conditions,
+                        day
+                    );
+
+                    result[model].push(probability);
+
+                    if (probability !== null) {
+                        availableProbabilities.push(probability);
+                    }
+                }
+
+                // All available models receive equal weight.
+                // This automatically gives each remaining model 50% or 100%
+                // when one or two models are no longer available.
+                if (availableProbabilities.length === 0) {
+                    result.combined.push(0);
+                } else {
+                    const average =
+                        availableProbabilities.reduce((sum, p) => sum + p, 0) /
+                        availableProbabilities.length;
+
+                    result.combined.push(average);
+                }
+            }
+
+            return result;
+        }
+
+
+        // Draws or updates the probability chart.
+        let probabilityChart = null;
+
+        function drawProbabilityChart(dates, probabilities) {
+            const canvas = document.getElementById("probability-chart");
+
+            document.getElementById("probability-title").style.display = "block";
+
+            const datasets = [
+                {
+                    label: "Probability",
+                    data: probabilities.combined.map(p => p * 100),
+                    borderColor: "#222222",
+                    backgroundColor: "#222222",
+                    borderWidth: 3,
+                    tension: 0.2
+                }
+            ];
+
+            if (probabilityChart) {
+                probabilityChart.destroy();
+            }
+
+            probabilityChart = new Chart(canvas, {
+                type: "line",
+                data: {
+                    labels: dates,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    interaction: {
+                        mode: "index",
+                        intersect: false
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: "Date"
+                            }
+                        },
+                        y: {
+                            min: 0,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: "Probability"
+                            },
+                            ticks: {
+                                callback: value => value + "%"
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: context =>
+                                    context.dataset.label + ": " +
+                                    context.parsed.y.toFixed(1) + "%"
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Probability that the specified conditions will occur'
+                        }
+                    }
+                }
+            });
+        }
+
+
+        // --------------------------------------------------
+        // INITIALIZE
+        // --------------------------------------------------
+
+        window.onload = function() {
+
+            add_condition();
+
+        };
+
+    </script>
+
+</body>
+</html>
